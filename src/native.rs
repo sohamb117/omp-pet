@@ -861,20 +861,8 @@ impl AppUi {
         }
     }
     fn show_readout(&self) {
-        let p = self.placement.origin;
-        let screen = self.placement.screen;
         let k = self.card_scale();
-        let gap = 4.;
-        let width = 200. * k;
-        let height = 76. * k;
-        let origin = screen.clamp(
-            Point {
-                x: p.x + (self.placement.size - width) / 2.,
-                y: p.y + self.placement.size + gap,
-            },
-            width,
-            height,
-        );
+        let origin = self.placement.card_origin(200. * k, 76. * k, 4.);
         self.card.setFrameOrigin(NSPoint::new(origin.x, origin.y));
         self.card.orderFrontRegardless();
     }
