@@ -176,11 +176,44 @@ impl Placement {
         }
         r
     }
+    /// Origin of a `w`×`h` card centered on the pet: above it when that fits on screen, else below it.
+    pub fn card_origin(self, w: f64, h: f64, gap: f64) -> Point {
+        let above = self.origin.y + self.size + gap;
+        let y = if above + h <= self.screen.y + self.screen.h {
+            above
+        } else {
+            self.origin.y - gap - h
+        };
+        self.screen.clamp(
+            Point {
+                x: self.origin.x + (self.size - w) / 2.,
+                y,
+            },
+            w,
+            h,
+        )
+    }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn card_flips_below_the_pet_near_the_top_edge() {
+        let screen = Rect {
+            x: 0.,
+            y: 0.,
+            w: 1440.,
+            h: 875.,
+        };
+        let mut p = Placement::new(screen);
+        p.origin = Point { x: 1300., y: 875. - PET_SIZE };
+        let c = p.card_origin(200., 76., 4.);
+        assert_eq!(c.y, p.origin.y - 4. - 76.);
+        assert!(c.y + 76. <= p.origin.y);
+        p.origin.y = 300.;
+        assert_eq!(p.card_origin(200., 76., 4.).y, 300. + PET_SIZE + 4.);
+    }
     #[test]
     fn tucking_stays_on_selected_monitor_and_preserves_activation_segment() {
         let screen = Rect {
